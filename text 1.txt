@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Paper Hub - Education</title>
+    <style>
+        :root {
+            --bg-glass: rgba(255, 255, 255, 0.1);
+            --text-color: #ffffff;
+            --nav-bg: rgba(10, 25, 47, 0.8);
+            --accent: #00d2ff; 
+            --secondary: #9d50bb;
+        }
+
+        .dark-mode {
+            --bg-glass: rgba(0, 0, 0, 0.7);
+            --text-color: #00ffcc;
+            --nav-bg: rgba(0, 0, 0, 0.9);
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color); overflow: hidden;
+            background: #0a192f;
+        }
+
+        #bgCanvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; background: linear-gradient(45deg, #0a192f, #203a43, #2c5364);
+        }
+
+        nav {
+            background: var(--nav-bg); padding: 15px; text-align: center;
+            backdrop-filter: blur(15px); z-index: 100; display: flex;
+            justify-content: center; align-items: center; gap: 20px;
+            border-bottom: 1px solid var(--accent);
+        }
+        nav a { color: white; text-decoration: none; font-weight: bold; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        nav a:hover { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+
+        .container { display: flex; justify-content: center; align-items: center; height: 85vh; }
+        
+        .page {
+            display: none; background: var(--bg-glass); backdrop-filter: blur(20px);
+            padding: 30px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3);
+            width: 90%; max-width: 800px; text-align: center; box-shadow: 0 0 25px rgba(0,210,255,0.2);
+            max-height: 75vh; overflow-y: auto;
+        }
+        .active { display: block; animation: zoomIn 0.5s ease; }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .paper-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-top: 20px; }
+        .paper-card {
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 15px;
+            border: 1px solid var(--accent); transition: 0.3s; cursor: pointer;
+        }
+        .paper-card:hover { background: rgba(0,210,255,0.1); transform: translateY(-5px); }
+        .paper-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; margin-bottom: 10px; }
+
+        .action-btn {
+            background: linear-gradient(to right, var(--accent), var(--secondary));
+            color: white; border: none; padding: 12px 25px; border-radius: 30px;
+            cursor: pointer; font-weight: bold; margin: 10px; transition: 0.3s;
+        }
+        .action-btn:hover { box-shadow: 0 0 15px var(--accent); transform: scale(1.05); }
+
+        .profile-img { width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--accent); }
+        .quote-box { font-family: 'Courier New', Courier, monospace; background: rgba(0,0,0,0.3); padding: 15px; border-radius: 10px; margin: 15px 0; border-left: 4px solid var(--secondary); text-align: left; }
+
+        /* Music Status Style */
+        #musicStatus {
+            position: fixed; bottom: 20px; right: 20px; font-size: 12px;
+            background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 10px;
+            border: 1px solid var(--accent); color: var(--accent);
+        }
+    </style>
+</head>
+<body onclick="startScienceMusic()">
+
+    <div id="bgCanvas"></div>
+
+    <nav>
+        <a onclick="showPage('home')">Home</a>
+        <a onclick="showPage('papers')">Science Papers</a>
+        <a onclick="showPage('subjects')">Subjects</a>
+        <a onclick="showPage('profile')">Teacher Profile</a>
+        <button class="action-btn" style="padding: 5px 15px;" onclick="toggleDarkMode()">Mode</button>
+    </nav>
+
+    <div class="container">
+        <div id="home" class="page active">
+            <h1 style="color: var(--accent);">SCIENCE HUB ⚛️</h1>
+            <p>විද්‍යා ලෝකයේ නවතම දැනුම සහ ප්‍රශ්න පත්‍ර මෙතැනින් ලබාගන්න.</p>
+            <p style="font-size: 0.8em; color: var(--accent);">🎶 සංගීතය ශ්‍රවණය කිරීමට ඕනෑම තැනක click කරන්න.</p>
+            <div style="margin-top: 30px;">
+                <button class="action-btn" onclick="showPage('papers')">ප්‍රශ්න පත්‍ර බලන්න</button>
+                <button class="action-btn" onclick="showPage('subjects')">පාඩම් මාලා</button>
+            </div>
+        </div>
+
+        <div id="papers" class="page">
+            <h2>Science Exam Papers 📄</h2>
+            <button class="action-btn" onclick="document.getElementById('paperUpload').click()">+ Upload New Paper</button>
+            <input type="file" id="paperUpload" style="display:none;" accept="image/*" onchange="addPaper(event)">
+            <div class="paper-grid" id="paperGrid">
+                <div class="paper-card">
+                    <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=300" alt="Science">
+                    <p>2023 Physics Model Paper</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="subjects" class="page">
+            <h2>Main Subjects 🧪</h2>
+            <div class="paper-grid">
+                <div class="paper-card"><h3>Biology</h3><p>ජීව විද්‍යාව</p></div>
+                <div class="paper-card"><h3>Physics</h3><p>භෞතික විද්‍යාව</p></div>
+                <div class="paper-card"><h3>Chemistry</h3><p>රසායන විද්‍යාව</p></div>
+            </div>
+        </div>
+
+        <div id="profile" class="page">
+            <div style="cursor: pointer;" onclick="document.getElementById('profilePic').click()">
+                <img id="displayPic" src="https://via.placeholder.com/150/00d2ff/ffffff?text=Teacher" class="profile-img">
+            </div>
+            <input type="file" id="profilePic" style="display:none;" onchange="updateProfile(event)">
+            <h2>විද්‍යා උපදේශක සටහන</h2>
+            <div class="quote-box">
+                "විද්‍යාව යනු හුදෙක් කරුණු එකතු කිරීමක් නොවේ, එය ලෝකය දෙස බැලීමේ ක්‍රමයකි." <br>
+                <small>- ඇල්බට්
